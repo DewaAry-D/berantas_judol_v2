@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0",
+  "items": {
+    "EVID_BASIC": {
+      "group": "A.1",
+      "claim_class": "AUTO",
+      "points": 1,
+      "default_evidence_page": 3,
+      "requires_ref_id": false,
+      "description": "Bukti dasar halaman utama, URL final, timestamp ISO-8601, dan screenshot."
+    },
+    "EVID_ACTIVE": {
+      "group": "A.1",
+      "claim_class": "AUTO",
+      "points": 1,
+      "default_evidence_page": 3,
+      "requires_ref_id": false,
+      "description": "Bukti domain aktif HTTP 200 (curl/DNS/WHOIS/RDAP) tanpa blokir ISP/captcha."
+    },
+    "EVID_KEYWORD": {
+      "group": "A.1",
+      "claim_class": "AUTO",
+      "points": 1,
+      "default_evidence_page": 4,
+      "requires_ref_id": false,
+      "description": "Kata kunci judi online / situs ilegal terverifikasi di konten halaman."
+    },
+    "EVID_FINGERPRINT": {
+      "group": "A.1",
+      "claim_class": "AUTO",
+      "points": 1,
+      "default_evidence_page": 4,
+      "requires_ref_id": false,
+      "description": "Sidik jari teknis domain (favicon mmh3, tracker, TLS SAN, header HTTP)."
+    },
+    "LINK_ALT": {
+      "group": "A.1",
+      "claim_class": "AUTO",
+      "points": 2,
+      "default_evidence_page": 4,
+      "requires_ref_id": false,
+      "description": "Tautan mirror / link alternatif resmi operator yang ditemukan di situs."
+    },
+    "KLASTER_SIG2": {
+      "group": "A.2",
+      "claim_class": "AUTO",
+      "points": 2,
+      "default_evidence_page": 5,
+      "requires_ref_id": false,
+      "description": "Klaster terbentuk dari minimal 2 kelas sinyal independen + 1 sinyal unik operator."
+    },
+    "KLASTER_3": {
+      "group": "A.2",
+      "claim_class": "AUTO",
+      "points": 3,
+      "default_evidence_page": 5,
+      "requires_ref_id": false,
+      "description": "Klaster berisi minimal 3 domain eTLD+1 aktif milik operator yang sama."
+    },
+    "KLASTER_10": {
+      "group": "A.2",
+      "claim_class": "AUTO",
+      "points": 3,
+      "default_evidence_page": 5,
+      "requires_ref_id": false,
+      "description": "Klaster besar berisi minimal 10 domain eTLD+1 milik operator yang sama."
+    },
+    "KLASTER_DOSSIER": {
+      "group": "A.2",
+      "claim_class": "SEMI",
+      "points": 3,
+      "default_evidence_page": 5,
+      "requires_ref_id": false,
+      "description": "Analisis keterkaitan infrastruktur & operasional klaster terstruktur."
+    },
+    "PAY_BANK": {
+      "group": "A.4",
+      "claim_class": "AUTO",
+      "points": 4,
+      "default_evidence_page": 6,
+      "requires_ref_id": false,
+      "description": "Rekening bank penampung publik (BCA/BRI/BNI/Mandiri/CIMB/BSI/dll.) terverifikasi."
+    },
+    "PAY_EWALLET": {
+      "group": "A.4",
+      "claim_class": "AUTO",
+      "points": 4,
+      "default_evidence_page": 6,
+      "requires_ref_id": false,
+      "description": "Akun e-wallet penampung publik (DANA/OVO/GoPay/ShopeePay/LinkAja) terverifikasi."
+    },
+    "PAY_QRIS": {
+      "group": "A.4",
+      "claim_class": "AUTO",
+      "points": 4,
+      "default_evidence_page": 6,
+      "requires_ref_id": false,
+      "description": "QRIS publik ter-decode menjadi NMID (ID...) dan Merchant Name."
+    },
+    "PAY_VA": {
+      "group": "A.4",
+      "claim_class": "AUTO",
+      "points": 4,
+      "default_evidence_page": 6,
+      "requires_ref_id": false,
+      "description": "Virtual Account / gateway pembayaran pihak ketiga terverifikasi."
+    },
+    "PAY_MAP": {
+      "group": "A.4",
+      "claim_class": "SEMI",
+      "points": 4,
+      "default_evidence_page": 6,
+      "requires_ref_id": false,
+      "description": "Pemetaan lintas-domain pada instrumen pembayaran (bank/e-wallet/NMID) yang sama."
+    },
+    "LEGAL_CLAIM": {
+      "group": "A.4",
+      "claim_class": "AUTO",
+      "points": 2,
+      "default_evidence_page": 7,
+      "requires_ref_id": false,
+      "description": "Klaim lisensi/legalitas palsu atau badge 18+/ToS dari HTML mentah."
+    },
+    "LEGAL_INCONSISTENT": {
+      "group": "A.4",
+      "claim_class": "SEMI",
+      "points": 3,
+      "default_evidence_page": 7,
+      "requires_ref_id": false,
+      "description": "Inkonsistensi klaim legalitas operator terhadap data WHOIS/RDAP atau lisensi."
+    },
+    "ADS_NETWORK": {
+      "group": "A.4",
+      "claim_class": "AUTO",
+      "points": 3,
+      "default_evidence_page": 7,
+      "requires_ref_id": false,
+      "description": "ID jaringan iklan/pelacak (GA, GTM, AdSense, Meta Pixel) yang dipakai situs."
+    },
+    "ADS_AUDIT": {
+      "group": "A.4",
+      "claim_class": "SEMI",
+      "points": 3,
+      "default_evidence_page": 7,
+      "requires_ref_id": false,
+      "description": "Audit rantai monetisasi, afiliasi, dan akuisisi trafik iklan."
+    },
+    "ADS_STORE": {
+      "group": "A.4",
+      "claim_class": "SEMI",
+      "points": 3,
+      "default_evidence_page": 7,
+      "requires_ref_id": false,
+      "description": "Tautan atau distribusi aplikasi APK/store pihak ketiga."
+    },
+    "ADS_REDIRECT": {
+      "group": "A.4",
+      "claim_class": "SEMI",
+      "points": 3,
+      "default_evidence_page": 7,
+      "requires_ref_id": false,
+      "description": "Rantai redirect iklan/doorway menuju domain judol operator."
+    },
+    "ACT_TICKET": {
+      "group": "A.5",
+      "claim_class": "SEMI",
+      "points": 3,
+      "default_evidence_page": 9,
+      "requires_ref_id": true,
+      "description": "Tiket laporan abuse resmi ke registrar/hosting/CDN dengan nomor referensi."
+    },
+    "ACT_ADUAN": {
+      "group": "A.5",
+      "claim_class": "SEMI",
+      "points": 3,
+      "default_evidence_page": 9,
+      "requires_ref_id": true,
+      "description": "Bukti pengaduan resmi ke Komdigi / otoritas terkait dengan nomor referensi."
+    },
+    "ACT_ACK": {
+      "group": "A.5",
+      "claim_class": "SEMI",
+      "points": 4,
+      "default_evidence_page": 9,
+      "requires_ref_id": true,
+      "description": "Balasan/acknowledgement resmi dari pihak registrar, hosting, CDN, atau otoritas."
+    },
+    "ACT_NXDOMAIN": {
+      "group": "A.5",
+      "claim_class": "AUTO",
+      "points": 5,
+      "default_evidence_page": 9,
+      "requires_ref_id": false,
+      "description": "Bukti domain telah ditakedown / status NXDOMAIN pasca laporan."
+    },
+    "ACT_BLOCK": {
+      "group": "A.5",
+      "claim_class": "AUTO",
+      "points": 5,
+      "default_evidence_page": 9,
+      "requires_ref_id": false,
+      "description": "Bukti domain telah masuk daftar blokir DNS/ISP nasional pasca aduan."
+    },
+    "ACT_MULTIRAIL": {
+      "group": "A.5",
+      "claim_class": "SEMI",
+      "points": 5,
+      "default_evidence_page": 9,
+      "requires_ref_id": true,
+      "description": "Laporan abuse terkoordinasi di beberapa jalur sekaligus (CDN + Registrar + Otoritas)."
+    }
+  }
+}

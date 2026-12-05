@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>QA Detail — {{ seed }}</title>
+  <style>
+    body { font-family: "Segoe UI", Arial, sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; padding: 12px; margin-bottom: 14px; }
+    img { max-width: 100%; max-height: 240px; border: 1px solid #cbd5e1; }
+    textarea { width: 100%; height: 150px; font-family: Consolas, monospace; font-size: 12px; }
+    .btn { padding: 7px 14px; border: none; border-radius: 5px; cursor: pointer; background: #2563eb; color: #fff; font-weight: 600; text-decoration: none; display: inline-block; }
+    .btn-green { background: #16a34a; }
+    .btn-amber { background: #d97706; }
+  </style>
+</head>
+<body>
+  <p><a href="/">&larr; Kembali ke Antrean</a></p>
+  <h1>QA Klaster: {{ seed }} (Skor Cap: {{ claims.estimated_points_capped }} / 20)</h1>
+
+  <div class="card">
+    <h3>Pratinjau Screenshot (Cek Anti-Captcha / Blokir / PII)</h3>
+    <div class="grid">
+      {% for f in ss_files %}
+      <div>
+        <div><strong>{{ f }}</strong></div>
+        <img src="/evidence/{{ seed }}/raw/{{ f }}" alt="{{ f }}" />
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Form QA Manusia, Tiket Abuse &amp; Toggle Item</h3>
+    <form action="/clusters/{{ seed }}/qa" method="post" enctype="multipart/form-data">
+      <p>
+        <label><input type="checkbox" name="human_qa_passed" value="true" {% if sub.human_qa_passed %}checked{% endif %} />
+        <strong>Human Spot-Check PASSED</strong> (bebas captcha, bebas blokir ISP, bebas PII korban)</label>
+      </p>
+      <p>Catatan QA: <input type="text" name="human_qa_notes" value="{{ sub.human_qa_notes or '' }}" style="width:60%" /></p>
+      <p>
+        Tiket Abuse:
+        <select name="ticket_item_code">
+          <option value="ACT_TICKET">ACT_TICKET</option>
+          <option value="ACT_ADUAN">ACT_ADUAN</option>
+          <option value="ACT_ACK">ACT_ACK</option>
+        </select>
+        Ref ID: <input type="text" name="ticket_ref_id" placeholder="Mis. CF-2026-99881" />
+        Upload <code>ss_06_ticket.jpg</code>: <input type="file" name="ticket_image" accept="image/*" />
+      </p>
+      <p><strong>Item Klaim Aktif:</strong></p>
+      {% for it in claims.items %}
+      <label style="display:inline-block;margin-right:12px;">
+        <input type="checkbox" name="enabled_codes" value="{{ it.item_code }}" {% if it.enabled %}checked{% endif %} />
+        {{ it.item_code }} ({{ it.points }}p, {{ it.claim_class }})
+      </label>
+      {% endfor %}
+      <p style="margin-top:12px;"><button class="btn" type="submit">Simpan QA &amp; Update claims.json</button></p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Aksi Build, Re-Verify &amp; Submit</h3>
+    <button class="btn btn-amber" onclick="runAction('/clusters/{{ seed }}/reverify')">Re-Verify Independen</button>
+    <button class="btn" onclick="runAction('/clusters/{{ seed }}/rebuild')">Rebuild PDF (2-3 dtk)</button>
+    <a class="btn btn-green" href="/clusters/{{ seed }}/download">Download ZIP</a>
+    <pre id="action-log" style="background:#0f172a;color:#a7f3d0;padding:10px;margin-top:10px;"></pre>
+  </div>
+
+  <div class="card">
+    <h3>Draf Email Abuse (Siap Copy)</h3>
+    <textarea id="draft-box" readonly>{{ abuse_draft }}</textarea>
+  </div>
+
+  <script>
+    async function runAction(url) {
+      const log = document.getElementById('action-log');
+      log.textContent = 'Memproses ' + url + '...';
+      const resp = await fetch(url, { method: 'POST' });
+      const txt = await resp.text();
+      log.textContent = 'HTTP ' + resp.status + '\n' + txt;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "cluster_cap_points": 20,
+  "full_point_cluster_limit": 4,
+  "overflow_multiplier": 0.5,
+  "require_min_auto_items": 1,
+  "min_cluster_domains": 3,
+  "min_independent_signal_classes": 2,
+  "require_unique_operator_signal": true,
+  "submit_cooldown_seconds": 300,
+  "max_updates_per_submission": 5,
+  "max_evidence_age_hours": 24,
+  "expected_pdf_pages": 10,
+  "max_pdf_mb": 25
+}

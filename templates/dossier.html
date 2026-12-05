@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>Dossier Hackathon 303 - {{ claims.seed_domain }}</title>
+  <style>{{ css_content | safe }}</style>
+</head>
+<body>
+
+  <!-- HALAMAN 1: SAMPUL, RINGKASAN & PERNYATAAN INTEGRITAS -->
+  <section class="page-section first-page" data-page="1">
+    <div class="banner-cover">
+      <h1>DOSSIER INVESTIGASI KLUSTER SITUS ILEGAL</h1>
+      <div>Seed Domain: <strong>{{ claims.seed_domain }}</strong> | ID: <strong>{{ claims.submission_id }}</strong> | Tier: <strong>{{ tier }}</strong></div>
+      <div style="font-size:8.5pt;margin-top:3px;color:#cbd5e1;">Tim: <strong>{{ team_name }}</strong> | Kontak: <strong>{{ team_contact }}</strong></div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-label">Skor Cap</div>
+        <div class="kpi-val">{{ claims.estimated_points_capped }} / 20</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Skor Mentah</div>
+        <div class="kpi-val">{{ claims.estimated_points_raw }} pts</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Domain Klaster</div>
+        <div class="kpi-val">{{ claims.cluster_domains | length }}</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-label">Kelas Sinyal</div>
+        <div class="kpi-val">{{ claims.signal_classes | length }}</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Metadata Waktu &amp; Observasi</h3>
+      <table>
+        <tr><th style="width:28%">found_at (ISO-8601)</th><td>{{ claims.found_at }}</td></tr>
+        <tr><th>Waktu UTC / Host</th><td>UTC: {{ clock.utc }} | Host ({{ clock.host_tz }}): {{ clock.host_local }}</td></tr>
+        <tr><th>Vantage Point</th><td>{{ claims.vantage_point }}</td></tr>
+        <tr><th>AI Wajib (Netra)</th><td>{{ claims.ai_used.model }} via {{ claims.ai_used.base_url }} | Fallback: {{ claims.ai_used.fallback_used }}</td></tr>
+      </table>
+    </div>
+
+    <div class="box">
+      <h3>Pernyataan Integritas</h3>
+      <p style="margin:0;font-size:8.3pt;">
+        Tim <strong>{{ team_name }}</strong> ({{ team_contact }}) menyatakan bahwa seluruh bukti dikumpulkan secara pasif (<em>read-only</em> <code>GET</code>/<code>HEAD</code>) apa adanya dari halaman publik tanpa manipulasi DOM, tanpa edit piksel screenshot, dan tanpa pemalsuan tiket. Model AI <code>{{ claims.ai_used.model }}</code> via <code>{{ claims.ai_used.base_url }}</code> hanya membantu ekstraksi entitas &amp; draf ringkasan yang diverifikasi ulang terhadap respons HTTP mentah.
+      </p>
+    </div>
+
+    <div class="box">
+      <h3>Ringkasan Eksekutif &amp; Daftar Item Klaim Aktif ({{ active_items | length }} Item)</h3>
+      <p style="margin:0 0 5px 0;">{{ executive_summary }}</p>
+      <table>
+        <thead><tr><th>Item Code</th><th>Kelas</th><th>Poin</th><th>Hal.</th><th>Gate</th></tr></thead>
+        <tbody>
+          {% for it in active_items[:12] %}
+          <tr>
+            <td><strong>{{ it.item_code }}</strong></td>
+            <td>{{ it.claim_class }}</td>
+            <td>{{ it.points }}</td>
+            <td>{{ it.evidence_page }}</td>
+            <td>{{ "OK" if it.verified_by_gate else "PENDING" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HALAMAN 2: STRUKTUR CLAIMS.JSON UTUH -->
+  <section class="page-section" data-page="2">
+    <div class="page-header">
+      <h2>Halaman 2 — Payload Resmi claims.json</h2>
+    </div>
+    <div class="box">
+      <h3>Struktur claims.json (Sesuai CONTEXT.md &amp; contoh-claims.json)</h3>
+      <pre class="code-block" style="max-height:215mm">{{ claims_json_preview }}</pre>
+    </div>
+  </section>
+
+  <!-- HALAMAN 3: BUKTI AKTIF (EVID_BASIC, EVID_ACTIVE) -->
+  <section class="page-section" data-page="3">
+    <div class="page-header">
+      <h2>Halaman 3 — Bukti Aktif, HTTP, DNS, WHOIS/RDAP &amp; Screenshot Utama</h2>
+    </div>
+    <div class="ss-card ss-single">
+      {% if screenshots.home_b64 %}
+      <img src="data:image/jpeg;base64,{{ screenshots.home_b64 }}" alt="ss_01_home" style="max-height:66mm;" />
+      {% else %}
+      <div class="muted">ss_01_home.jpg tidak tersedia</div>
+      {% endif %}
+      <div class="ss-caption">
+        <strong>ss_01_home.jpg</strong> | URL: {{ ss_meta.home.url | default(claims.seed_domain) }} |
+        Waktu: {{ ss_meta.home.captured_at_wib | default(claims.found_at) }} | SHA-256: {{ (ss_meta.home.sha256 | default('-'))[:20] }}...
+      </div>
+    </div>
+    <div class="box">
+      <h3>OSINT Teknis (curl, DNS {{ osint.dns.method | default('dnspython') }}, RDAP/WHOIS &amp; urlscan)</h3>
+      <div style="font-size:7.8pt;margin-bottom:3px;"><strong>urlscan.io ({{ urlscan.status | default('-') }}):</strong> {{ urlscan.permalink | default('-') }}</div>
+      <pre class="code-block" style="max-height:30mm;margin-bottom:4px;">{{ osint_dns_curl_preview }}</pre>
+      <pre class="code-block" style="max-height:30mm;">{{ osint_whois_preview }}</pre>
+    </div>
+    <div class="box">
+      <h3>Klaim Terverifikasi Halaman 3 (EVID_BASIC, EVID_ACTIVE)</h3>
+      <table>
+        <thead><tr><th>Item</th><th>Bukti Ringkas</th><th>Repro Command</th></tr></thead>
+        <tbody>
+          {% for it in items_by_page[3] %}
+          <tr><td><strong>{{ it.item_code }}</strong></td><td>{{ it.evidence_excerpt }}</td><td><code>{{ it.repro_command }}</code></td></tr>
+          {% else %}
+          <tr><td colspan="3" class="muted">Tidak ada item aktif pada halaman 3.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HALAMAN 4: ELEMEN JUDOL (EVID_KEYWORD, EVID_FINGERPRINT, LINK_ALT) -->
+  <section class="page-section" data-page="4">
+    <div class="page-header">
+      <h2>Halaman 4 — Elemen Judol, Sidik Jari &amp; Link Alternatif</h2>
+    </div>
+    <div class="ss-card ss-single">
+      {% if screenshots.linkalt_b64 %}
+      <img src="data:image/jpeg;base64,{{ screenshots.linkalt_b64 }}" alt="ss_02_linkalt" />
+      {% else %}
+      <div class="muted">ss_02_linkalt.jpg tidak tersedia (tautan link alternatif / elemen judol diambil dari HTML utama).</div>
+      {% endif %}
+      <div class="ss-caption">
+        <strong>ss_02_linkalt.jpg</strong> | URL: {{ ss_meta.linkalt.url | default('-') }} |
+        Waktu: {{ ss_meta.linkalt.captured_at_wib | default('-') }} | SHA-256: {{ (ss_meta.linkalt.sha256 | default('-'))[:24] }}...
+      </div>
+    </div>
+    <div class="box">
+      <h3>Klaim Terverifikasi Halaman 4 (EVID_KEYWORD, EVID_FINGERPRINT, LINK_ALT)</h3>
+      <table>
+        <thead><tr><th>Item</th><th>Bukti Ringkas</th><th>URL Sumber</th></tr></thead>
+        <tbody>
+          {% for it in items_by_page[4] %}
+          <tr><td><strong>{{ it.item_code }}</strong></td><td>{{ it.evidence_excerpt }}</td><td>{{ it.source_url }}</td></tr>
+          {% else %}
+          <tr><td colspan="3" class="muted">Tidak ada item aktif pada halaman 4.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HALAMAN 5: ANALISIS KLASTER & SINYAL INDEPENDEN (KLASTER_*) -->
+  <section class="page-section" data-page="5">
+    <div class="page-header">
+      <h2>Halaman 5 — Analisis Klaster &amp; Sinyal Independen (KLASTER_*)</h2>
+    </div>
+    <div class="box">
+      <h3>Domain Anggota Klaster (eTLD+1 Disjoint — Total: {{ claims.cluster_domains | length }} Domain)</h3>
+      <table>
+        <thead><tr><th>#</th><th>Domain</th><th>Favicon mmh3</th><th>Tracker ID / SAN / Payment</th><th>Kelas Sinyal</th></tr></thead>
+        <tbody>
+          {% for d in cluster_domain_rows[:12] %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ d.domain }}</strong></td>
+            <td><code>{{ d.favicon_mmh3 | default('-') }}</code></td>
+            <td>{{ ((d.tracker_ids | default([])) + (d.payment_fingerprints | default([])) + (d.san_domains | default([]))[:2])[:4] | join(', ') or '-' }}</td>
+            <td>{{ claims.signal_classes | join(', ') }}</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td>1</td>
+            <td><strong>{{ claims.seed_domain }}</strong></td>
+            <td>-</td>
+            <td>{{ cluster_unique_signals[:4] | join(', ') or claims.cluster_domains | join(', ') }}</td>
+            <td>{{ claims.signal_classes | join(', ') }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p style="margin:6px 0 0 0;font-size:7.8pt;background:#fefce8;border:1px solid #fde047;padding:5px 7px;border-radius:4px;">
+        <strong>Peringatan Metodologis:</strong> IP Cloudflare dan NS pair hanya dicatat sebagai sinyal kelas infrastruktur pendukung, bukan bukti tunggal. Klaster ini dibentuk berdasarkan kecocokan lintas kelas sinyal independen (konten/pelacak/favicon/pembayaran dan infrastruktur). Sinyal unik klaster: <code>{{ cluster_unique_signals[:5] | join(', ') or 'terverifikasi' }}</code>.
+      </p>
+    </div>
+    <div class="box">
+      <h3>Klaim Klaster Halaman 5 (Anti White-Label)</h3>
+      <table>
+        <thead><tr><th>Item</th><th>Bukti Ringkas</th></tr></thead>
+        <tbody>
+          {% for it in items_by_page[5] %}
+          <tr><td><strong>{{ it.item_code }}</strong></td><td>{{ it.evidence_excerpt }}</td></tr>
+          {% else %}
+          <tr><td colspan="2" class="muted">Tidak ada item aktif pada halaman 5.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HALAMAN 6: PEMBAYARAN (PAY_*) -->
+  <section class="page-section" data-page="6">
+    <div class="page-header">
+      <h2>Halaman 6 — Instrumen Pembayaran &amp; Deposit (PAY_*)</h2>
+    </div>
+    <div class="ss-card ss-single">
+      {% if screenshots.deposit_b64 %}
+      <img src="data:image/jpeg;base64,{{ screenshots.deposit_b64 }}" alt="ss_03_deposit" style="max-height:76mm;" />
+      {% else %}
+      <div class="muted">ss_03_deposit.jpg tidak tersedia (halaman deposit memerlukan login atau tidak ditemukan).</div>
+      {% endif %}
+      <div class="ss-caption">
+        <strong>ss_03_deposit.jpg</strong> | URL: {{ ss_meta.deposit.url | default('-') }} |
+        Waktu: {{ ss_meta.deposit.captured_at_wib | default('-') }} | SHA-256: {{ (ss_meta.deposit.sha256 | default('-'))[:24] }}...
+      </div>
+    </div>
+    <div class="box">
+      <h3>QRIS Decoded &amp; XHR Payment Summary</h3>
+      <pre class="code-block" style="max-height:36mm">{{ payment_qris_preview }}</pre>
+    </div>
+    <div class="box">
+      <h3>Klaim Terverifikasi Halaman 6 (PAY_BANK, PAY_EWALLET, PAY_QRIS, PAY_VA, PAY_MAP)</h3>
+      <table>
+        <thead><tr><th>Item</th><th>Bukti Ringkas</th><th>SHA-256 Respons</th></tr></thead>
+        <tbody>
+          {% for it in items_by_page[6] %}
+          <tr>
+            <td><strong>{{ it.item_code }}</strong></td>
+            <td>{{ it.evidence_excerpt }}</td>
+            <td><code>{{ it.response_sha256[:16] }}...</code></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="muted">Tidak ada item pembayaran aktif pada halaman 6.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HALAMAN 7: IKLAN & LEGAL (ADS_*, LEGAL_*) -->
+  <section class="page-section" data-page="7">
+    <div class="page-header">
+      <h2>Halaman 7 — Jaringan Iklan &amp; Klaim Legalitas (ADS_*, LEGAL_*)</h2>
+    </div>
+    <div class="box">
+      <h3>Klaim Terverifikasi Halaman 7 (Kutipan Persis HTML Mentah &amp; Tracker)</h3>
+      <table>
+        <thead><tr><th>Item</th><th>Bukti Ringkas</th><th>URL Sumber</th></tr></thead>
+        <tbody>
+          {% for it in items_by_page[7] %}
+          <tr>
+            <td><strong>{{ it.item_code }}</strong></td>
+            <td>{{ it.evidence_excerpt }}</td>
+            <td>{{ it.source_url }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="muted">Tidak ada item iklan atau klaim legal spesifik pada halaman 7.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HALAMAN 8: METODE PENGGUNAAN AI (MENGGANTIKAN DEEP_*) -->
+  <section class="page-section" data-page="8">
+    <div class="page-header">
+      <h2>Halaman 8 — Metode Penggunaan AI &amp; Validasi Deterministik</h2>
+    </div>
+    <div class="box">
+      <h3>Deklarasi Penggunaan AI Resmi Netra (CONTEXT.md)</h3>
+      <table>
+        <tr><th style="width:30%">Provider &amp; Base URL</th><td>Netra — <code>{{ claims.ai_used.base_url }}</code></td></tr>
+        <tr><th>Model Resmi</th><td><code>{{ claims.ai_used.model }}</code></td></tr>
+        <tr><th>Nilai <code>ai_used</code> (claims.json)</th><td><code>{{ portal_claims.ai_used | join(', ') }}</code></td></tr>
+        <tr><th>Zero Data Retention</th><td>{{ claims.ai_used.zero_data_retention }} | Prompt Calls: {{ claims.ai_used.prompt_count }} | Fallback Deterministik: {{ claims.ai_used.fallback_used }}</td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h3>Bagian yang Dikerjakan AI vs Pengumpulan &amp; Verifikasi</h3>
+      <ul style="margin:4px 0; padding-left:18px;">
+        <li><strong>Pengumpulan Bukti (100% Non-AI, Read-Only):</strong> Penambangan klaster, pengambilan HTML mentah (<code>GET</code>/<code>HEAD</code>), intercept XHR/DOM via Playwright, lookup DNS/RDAP/<code>curl</code>, dan decode QRIS via OpenCV dilakukan secara deterministik tanpa AI.</li>
+        <li><strong>Peran DeepSeek Uncensored via Netra:</strong> Mengekstrak kandidat entitas iklan/pembayaran/legalitas dari teks halaman publik ter-redaksi serta menyusun draf ringkasan eksekutif &amp; draf laporan abuse (Bahasa Inggris &amp; Indonesia).</li>
+        <li><strong>Exact-Match &amp; Proximity Verification Gate:</strong> Setiap angka rekening, NMID, tracker ID, dan kutipan yang dihasilkan AI diverifikasi ulang secara eksak terhadap korpus HTTP/DOM/XHR mentah; klaim yang tidak cocok otomatis dibuang.</li>
+        <li><strong>Kebijakan Privasi &amp; Tanpa DEEP_*:</strong> Seluruh item <code>DEEP_*</code> dinonaktifkan sesuai <code>CONTEXT.md</code>. Data pribadi korban/pengguna (NIK, HP pribadi, email) serta kredensial wajib diredaksi sebagai <code>REDACTED_SHA256:&lt;8hex&gt;</code>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- HALAMAN 9: TINDAKAN & MILESTONE ABUSE (ACT_*) -->
+  <section class="page-section" data-page="9">
+    <div class="page-header">
+      <h2>Halaman 9 — Tindakan Laporan Abuse &amp; Milestone (ACT_*)</h2>
+    </div>
+    {% if screenshots.ticket_b64 %}
+    <div class="ss-card ss-single">
+      <img src="data:image/jpeg;base64,{{ screenshots.ticket_b64 }}" alt="ss_06_ticket" />
+      <div class="ss-caption"><strong>ss_06_ticket.jpg</strong> — Bukti tiket resmi laporan abuse</div>
+    </div>
+    {% else %}
+    <div class="box">
+      <h3>Status Laporan Abuse</h3>
+      <p class="muted" style="margin:0">ss_06_ticket.jpg belum diunggah; dapat dilengkapi melalui Web QA lalu Rebuild &amp; Update Submission.</p>
+    </div>
+    {% endif %}
+    <div class="box">
+      <h3>Daftar Tiket &amp; Klaim A.5 (Wajib <code>ref_id</code>)</h3>
+      <table>
+        <thead><tr><th>Item</th><th>Ref ID</th><th>Bukti Ringkas</th></tr></thead>
+        <tbody>
+          {% for it in items_by_page[9] %}
+          <tr><td><strong>{{ it.item_code }}</strong></td><td>{{ it.ref_id | default('-') }}</td><td>{{ it.evidence_excerpt }}</td></tr>
+          {% else %}
+          <tr><td colspan="3" class="muted">Belum ada item A.5 aktif pada saat build awal.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- HALAMAN 10: PENUTUP, VANTAGE POINT & KONTAK -->
+  <section class="page-section" data-page="10">
+    <div class="page-header">
+      <h2>Halaman 10 — Penutup, Kepatuhan Etika &amp; Kontak Tim</h2>
+    </div>
+    <div class="box">
+      <h3>Vantage Point, Zona Waktu &amp; Kepatuhan Etika</h3>
+      <table>
+        <tr><th style="width:30%">Vantage Point &amp; UA</th><td>{{ claims.vantage_point }} | <code>{{ claims.user_agent }}</code></td></tr>
+        <tr><th>Standar Waktu</th><td>ISO-8601 eksplisit (<code>+07:00</code> WIB / <code>+00:00</code> UTC; host lokal {{ clock.host_tz }})</td></tr>
+        <tr><th>Tools yang Dipakai</th><td><code>{{ portal_claims.tools_used | join(', ') }}</code></td></tr>
+      </table>
+    </div>
+    <div class="box">
+      <h3>Pernyataan Penutup</h3>
+      <p style="margin:0;">
+        Seluruh data pada dossier ini disusun semata-mata untuk mendukung penindakan situs perjudian online ilegal di Indonesia dalam rangka Hackathon 303 IMPHNEN, dengan mematuhi batasan pasif <em>read-only</em> dan perlindungan privasi korban.
+      </p>
+    </div>
+    <div class="box">
+      <h3>Identitas Penutup Pelapor</h3>
+      <table>
+        <tr><th style="width:30%">Nama Tim</th><td>{{ team_name }}</td></tr>
+        <tr><th>Email Ketua / Kontak</th><td>{{ team_contact }}</td></tr>
+        <tr><th>Tanggal Dossier</th><td>{{ today_date }}</td></tr>
+      </table>
+    </div>
+  </section>
+
+</body>
+</html>

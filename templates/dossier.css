@@ -1,0 +1,185 @@
+@page {
+  size: A4;
+  margin: 12mm 13mm 14mm 13mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  font-size: 9.5pt;
+  line-height: 1.38;
+  color: #0f172a;
+  margin: 0;
+  padding: 0;
+}
+
+.page-section {
+  page-break-before: always;
+  break-before: page;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  max-height: 256mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.page-section.first-page {
+  page-break-before: auto;
+  break-before: auto;
+}
+
+.page-header {
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-size: 13pt;
+  color: #0f172a;
+}
+
+.page-badge {
+  font-size: 8pt;
+  font-weight: 700;
+  background: #e2e8f0;
+  color: #1e293b;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.banner-cover {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 14px 16px;
+  border-radius: 6px;
+}
+
+.banner-cover h1 {
+  margin: 0 0 4px 0;
+  font-size: 16pt;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.kpi-box {
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 8px 10px;
+  background: #f8fafc;
+}
+
+.kpi-label {
+  font-size: 7.5pt;
+  color: #475569;
+  text-transform: uppercase;
+}
+
+.kpi-val {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 2px;
+}
+
+.box {
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 8px 10px;
+  background: #ffffff;
+}
+
+.box h3 {
+  margin: 0 0 5px 0;
+  font-size: 10pt;
+  color: #1e293b;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 7.8pt;
+}
+
+th, td {
+  border: 1px solid #cbd5e1;
+  padding: 3px 5px;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-word;
+}
+
+th {
+  background: #f1f5f9;
+  font-weight: 700;
+}
+
+pre.code-block {
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 7.5pt;
+  line-height: 1.3;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 7px 9px;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 165mm;
+  overflow: hidden;
+}
+
+.ss-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ss-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 6px;
+  background: #f8fafc;
+}
+
+.ss-card img {
+  width: 100%;
+  max-height: 68mm;
+  object-fit: contain;
+  display: block;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.ss-single img {
+  width: 100%;
+  max-height: 92mm;
+  object-fit: contain;
+  display: block;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+}
+
+.ss-caption {
+  font-size: 7.5pt;
+  color: #334155;
+  margin-top: 4px;
+  word-break: break-all;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 8pt;
+}
